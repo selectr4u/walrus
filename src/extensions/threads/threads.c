@@ -7,6 +7,7 @@
 #include <stdlib.h>
 
 #define THREAD_MT_NAME "_WALRUS_THREAD"
+#define CHILD_THREAD_GLOBAL_NAME "_WALRUS_CHILD_THREAD"
 
 typedef struct {
   pthread_t id;
@@ -22,7 +23,7 @@ void *start_and_run_thread(void *arg) {
 
   /* make sure we push child thread indicator */
   lua_pushboolean(L, 1);
-  lua_setglobal(L, "_WALRUS_CHILD_THREAD");
+  lua_setglobal(L, CHILD_THREAD_GLOBAL_NAME);
 
   /* and load extensions */
   // open base libs
@@ -84,7 +85,13 @@ int threads_object_join(lua_State *L) {
 int threads_spawn_from_file(lua_State *L) {
   const char *path = luaL_checkstring(L, 1);
 
-  /* TODO -> check we are not a child thread */
+  if (lua_getglobal(L, CHILD_THREAD_GLOBAL_NAME) != LUA_TNIL) {
+    luaL_error(
+        L,
+        "could not spawn thread for file %s (cannot spawn from child thread)",
+        path);
+    return 0;
+  }
 
   /* load our new lua_state */
 

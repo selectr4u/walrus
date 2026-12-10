@@ -75,11 +75,12 @@ local files = add_build_files_relative_to_src(
     {
         "main.c",
         "extensions/os/os.c",
-        "extensions/threads/threads.c"
+        "extensions/threads/threads.c",
+        "extensions/sockets/sockets.c",
     }
 )
 
-local args = {
+local build_args = {
     "-I" .. LUA_DIR,
     "-I" .. SRC_DIR,
     "-L" .. LUA_DIR,
@@ -88,4 +89,8 @@ local args = {
     "-lpthread",
 }
 
-build(join_tables(files, args))
+if (arg[2] == "debug") then
+    table.insert(build_args, "-DDEBUG")
+end
+
+build(join_tables(files, build_args))

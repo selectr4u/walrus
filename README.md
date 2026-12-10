@@ -20,6 +20,10 @@ Passing arguments to lua requires appending arguments towards the end of a comma
 ./walrus file.lua -t
 ```
 
+## building
+
+There is a `build.lua` script that can be run by walrus and it builds walrus for your platform. (_I will add tests to it and defining platform targets soon_)
+
 ## brief overview of the extensions
 
 There are extensions for the os (such as sleep and file functions) and threads (so far).
@@ -42,16 +46,24 @@ These list the extensions to `os` only.
 
 Threads are minimal at the moment.
 
-`spawn(path) -> thread`: spawns a thread to run the specified path to a lua file
-`thread:join()`: joins the thread to the current thread
+- `spawn(path) -> thread`: spawns a thread to run the specified path to a lua file
+- `thread:join()`: joins the thread to the current thread
 
 _note: all `thread`s join on `__gc`._
 
-### http
-
-(not yet implemented)
-
 ### sockets
+
+Sockets are _heavily untested_ at the moment.
+
+- `open(socket_type, cfg) -> socket`: `socket_type` takes `"udp"` or `"tcp"`, and `cfg` is a table which takes `host` (string), `port` (integer), and `passive` (boolean)
+- `listen(socket, handler, backlog)`: listens on a tcp socket and forwards incoming clients to the handler function. `backlog` is for how many requests the socket queues up. only use for tcp sockets.
+- `socket:recvfrom(byte_amount) -> string, int, string, int`: returns bytes, bytes received, address, and port. only use for udp sockets
+- `socket:sendto(data, address, port) -> int`: returns bytes sent. only use for udp sockets
+- `socket:recv(byte_amount) -> string, int`: returns data and bytes received. only use for tcp sockets.
+- `socket:send(data) -> int`: returns bytes sent. only use for tcp sockets.
+- `socket:close()`: closes socket
+
+### http
 
 (not yet implemented)
 
@@ -63,3 +75,5 @@ I feel like a broken clock when copy and pasting 'workarounds' to work with dire
 
 - consider allowing windows support (since at the moment stuff such as threads and sockets rely specifically on the OS being UNIX based)
 - ensure backwards compatibility whenever we update
+- testing
+- targets in the build.lua

@@ -5,6 +5,7 @@
 
 /* extension header files */
 #include "extensions/os/os.h"
+#include "extensions/sockets/sockets.h"
 #include "extensions/threads/threads.h"
 
 typedef walrus_status (*open_extension_fn)(lua_State *L);
@@ -17,6 +18,6 @@ typedef struct {
 static const extension_reference extensions[] = {
     {"os", open_os_extension},
     {"threads", open_threads_extension},
-};
+    {"sockets", open_sockets_extension}};
 static const int extensions_ref_arr_size =
     (sizeof(extensions) / sizeof(extension_reference));

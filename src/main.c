@@ -5,6 +5,7 @@
 #include <stdlib.h>
 
 #include "common.h"
+#include "debug.h"
 #include "extensions.h"
 
 /* walrus version definition */
@@ -83,6 +84,8 @@ int main(int argc, char *argv[]) {
   }
 
   lua_close(L);
+
+  DEBUG_ALLOCATIONS();
 
   return EXIT_SUCCESS;
 }

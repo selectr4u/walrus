@@ -28,7 +28,7 @@ There is a `build.lua` script that can be run by walrus and it builds walrus for
 
 There are extensions for the os (such as sleep and file functions) and threads (so far).
 
-### os
+### `os`
 
 These list the extensions to `os` only.
 
@@ -42,7 +42,7 @@ These list the extensions to `os` only.
 - `chdir(path)`: changes current working directory
 - `getcwd() -> string`: gets the current working directory
 
-### threads
+### `threads`
 
 Threads are minimal at the moment.
 
@@ -51,7 +51,7 @@ Threads are minimal at the moment.
 
 _note: all `thread`s join on `__gc`._
 
-### sockets
+### `sockets`
 
 Sockets are _heavily untested_ at the moment.
 
@@ -63,7 +63,7 @@ Sockets are _heavily untested_ at the moment.
 - `socket:send(data) -> int`: returns bytes sent. only use for tcp sockets.
 - `socket:close()`: closes socket
 
-### http
+### `http`
 
 (not yet implemented)
 

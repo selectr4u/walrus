@@ -12,7 +12,7 @@ local walrus = slbsc.new("walrus", "gcc", "src", "./out", true) -- dnc @ end
 -- make sure liblua.a exists!
 if not slbsc.exists("src/lua/liblua.a") then
     -- we make it...
-    os.execute("cd src/lua | make liblua.a")
+    os.execute("cd src/lua | make")
 
     assert(slbsc.exists("src/lua/liblua.a "), "liblua.a does not exist despite doing make!")
 end
@@ -27,7 +27,6 @@ walrus:add_file("extensions/os/os.c")
 walrus:add_file("extensions/threads/threads.c")
 
 walrus:set_raw_flag("-std=c11")
-walrus:set_raw_flag("-DDEBUG")
 
 
 

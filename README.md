@@ -71,6 +71,8 @@ Sockets are _heavily untested_ at the moment.
 
 I feel like a broken clock when copy and pasting 'workarounds' to work with directories or other niche things in lua using only os.execute. Hence, I thought... why not just make myself a 'runtime' that helps with those features so I can just get into the groove of creating little tools that help my day-to-day work. (and top of that why not open source it!)
 
+Some might also ask: why inject into already present libraries? The answer is because _I feel as if they belong there_. Yes, it could cause confusion down the line for others who look at code using it (and think its apart of the standard), but the primary user is myself, and Lua is quite niche anyways. Worst-case scenario present library 'extensions' gets moved into its own 'extension'.
+
 ## todos in the future
 
 - consider allowing windows support (since at the moment stuff such as threads and sockets rely specifically on the OS being UNIX based)

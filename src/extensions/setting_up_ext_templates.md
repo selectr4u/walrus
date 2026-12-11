@@ -39,6 +39,8 @@ static const extension_reference extensions[] = {
 5. then you can get programming! just a quick note if you are extending a default lua lib, you should do
 
 ```c
+static const luaL_Reg threads_extensions[] = {...}
+
 walrus_status open_os_extension(lua_State *L) {
   lua_getglobal(L, LUA_OSLIBNAME);
   luaL_setfuncs(L, os_extensions, 0);
@@ -50,6 +52,9 @@ walrus_status open_os_extension(lua_State *L) {
 or for an entirely 'new' extension
 
 ```c
+static const luaL_Reg threads_extensions[] = {
+    {"spawn", threads_spawn_from_file}, {NULL, NULL}};
+
 /* allows us to use require("threads") */
 static int luaopen_threads(lua_State *L) {
   register_thread_metatable(L);

@@ -29,7 +29,52 @@ local function build(args)
 
     if not succ then
         perror(msg)
+        return
     end
+end
+
+
+local function generate_compile_commands(dir, files, args)
+    local template = [[
+        [
+        %s
+        ]
+    ]]
+    local individual_template = [[
+        {
+        "directory": "%s",
+        "arguments": [
+          %s
+        ],
+        "file": "%s"
+        }
+    ]]
+
+    local combined = {}
+
+    -- apply edits to the args table so its in "%s" form
+    local transformed_args = {}
+    for i, argfound in ipairs(args) do
+        transformed_args[i] = string.format("\"%s\"", argfound)
+    end
+
+    for _, file in ipairs(files) do
+        local filled_individual_template =
+            string.format(individual_template, dir, table.concat(transformed_args, ","),
+                file)
+        table.insert(combined, filled_individual_template)
+    end
+
+    local filled_full_template = string.format(template, table.concat(combined, ", "))
+
+    -- open file and overwrite
+    local file = io.open("compile_commands.json", "w+")
+    if not file then
+        perror("could not open/create compile_commands.json")
+        return
+    end
+
+    file:write(filled_full_template):close()
 end
 
 local function add_build_files_relative_to_src(tbl)
@@ -66,9 +111,9 @@ if not os.exists(LIBLUA_PATH) then
 
     if not os.exists(LIBLUA_PATH) then
         perror("liblua.a still does not exist despite doing make")
+        return
     end
 end
-
 
 -- build all provided files
 local files = add_build_files_relative_to_src(
@@ -81,8 +126,8 @@ local files = add_build_files_relative_to_src(
 )
 
 local build_args = {
-    "-I" .. LUA_DIR,
     "-I" .. SRC_DIR,
+    "-I" .. LUA_DIR,
     "-L" .. LUA_DIR,
     "-llua",
     "-std=c11",
@@ -92,5 +137,8 @@ local build_args = {
 if (arg[2] == "debug") then
     table.insert(build_args, "-DDEBUG")
 end
+
+-- so we can have intellisense support (-fsyntax-only)
+generate_compile_commands(os.getcwd(), files, join_tables(build_args, { "-fsyntax-only" }));
 
 build(join_tables(files, build_args))

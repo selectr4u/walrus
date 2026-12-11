@@ -14,8 +14,6 @@
 #include <sys/types.h>
 #include <unistd.h>
 
-#include "../debug.h"
-
 typedef struct {
   int fd;
   int passive;

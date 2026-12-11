@@ -5,7 +5,6 @@
 #include <stdlib.h>
 
 #include "common.h"
-#include "debug.h"
 #include "extensions.h"
 
 /* walrus version definition */

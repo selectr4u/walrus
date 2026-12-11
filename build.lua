@@ -142,3 +142,5 @@ end
 generate_compile_commands(os.getcwd(), files, join_tables(build_args, { "-fsyntax-only" }));
 
 build(join_tables(files, build_args))
+
+print("built walrus in " .. BIN_PATH)

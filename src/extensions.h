@@ -4,6 +4,7 @@
 #include "lua.h"
 
 /* extension header files */
+#include "extensions/http/http.h"
 #include "extensions/os/os.h"
 #include "extensions/sockets/sockets.h"
 #include "extensions/threads/threads.h"
@@ -18,6 +19,7 @@ typedef struct {
 static const extension_reference extensions[] = {
     {"os", open_os_extension},
     {"threads", open_threads_extension},
-    {"sockets", open_sockets_extension}};
+    {"sockets", open_sockets_extension},
+    {"http", open_http_extension}};
 static const int extensions_ref_arr_size =
     (sizeof(extensions) / sizeof(extension_reference));

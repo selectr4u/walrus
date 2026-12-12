@@ -122,6 +122,7 @@ local files = add_build_files_relative_to_src(
         "extensions/os/os.c",
         "extensions/threads/threads.c",
         "extensions/sockets/sockets.c",
+        "extensions/http/http.c"
     }
 )
 
@@ -132,6 +133,7 @@ local build_args = {
     "-llua",
     "-std=c11",
     "-lpthread",
+    "-lcurl"
 }
 
 if (arg[2] == "debug") then

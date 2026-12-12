@@ -10,8 +10,6 @@
 #include <sys/stat.h>
 #include <unistd.h> /* for chdir */
 
-#include "../debug.h"
-
 #define OS_EXIT_HANDLERS_TABLE_NAME "_OSEXITHANDLERS"
 
 /* trigger all exit handlers */

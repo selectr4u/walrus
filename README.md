@@ -65,7 +65,7 @@ Sockets are _heavily untested_ at the moment.
 
 ### `http`
 
-(not yet implemented)
+- `request(method, host, data) -> response`: `method` takes uppercase valid http methods, `host` should also be a valid host, and `data` is an optional table which can contain a key-value `headers` table and/or a string `body`. `response` contains key-value `headers`, a string `body`, and an integer `status`.
 
 ## why
 

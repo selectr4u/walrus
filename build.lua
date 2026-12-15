@@ -2,7 +2,7 @@
 build system using walrus itself (yay)
 ]]
 
-local CC = "gcc"
+local CC = "cc"
 local SRC_DIR = "src/"
 local TESTS_DIR = "tests/"
 local LUA_DIR = "src/lua/"
@@ -98,12 +98,45 @@ local function join_tables(tbl1, tbl2)
     return new_tbl
 end
 
+local function contains(tbl, search_item)
+    for i, item in ipairs(tbl) do
+        if (search_item == item) then
+            return i
+        end
+    end
+
+    return false
+end
+
+local function transform(tbl, transformation_func)
+    local new_tbl = {}
+    for _, item in ipairs(tbl) do
+        table.insert(new_tbl, transformation_func(item))
+    end
+    return new_tbl
+end
+
+--[[
+** allow flags/args to be passed to cc before hand **
+note: means we can target platforms (-ish)
+]]
+if contains(arg, "--cc-args") then
+    local loc = contains(arg, "--cc-args") + 1
+    if arg[loc] then
+        CC = CC .. " " .. arg[loc]
+    end
+end
+
 --[[
 ** build lua if does not exist **
 ]]
 
+if #os.listdir(LUA_DIR) == 0 then
+    perror("lua directory empty, please do 'git submodule update --init --recursive'")
+end
+
 if not os.exists(LIBLUA_PATH) then
-    local succ, msg = os.execute("cd " .. LUA_DIR .. " && make")
+    local succ, msg = os.execute("cd " .. LUA_DIR .. " && make CC=" .. CC .. " && make clean")
 
     if not succ then
         perror(msg)
@@ -136,9 +169,10 @@ local build_args = {
     "-lcurl"
 }
 
-if (arg[2] == "debug") then
+if contains(arg, "--debug") or contains(arg, "-d") then
     table.insert(build_args, "-DDEBUG")
 end
+
 
 -- so we can have intellisense support (-fsyntax-only)
 generate_compile_commands(os.getcwd(), files, join_tables(build_args, { "-fsyntax-only" }));

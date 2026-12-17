@@ -66,6 +66,7 @@ Sockets are _heavily untested_ at the moment.
 ### `http`
 
 - `request(method, host, data) -> response`: `method` takes uppercase valid http methods, `host` should also be a valid host, and `data` is an optional table which can contain a key-value `headers` table and/or a string `body`. `response` contains key-value `headers`, a string `body`, and an integer `status`.
+- `listen(hostname, port, handler_function)`: `hostname` is a string, `port` is an integer, and `handler_function` should take an `integer` for the server fd (to allow closing) and a `table` for the request. The `request` table contains key-value table of `headers`, `body`, `path`, and `query` as string.
 
 ## why
 

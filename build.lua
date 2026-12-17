@@ -171,6 +171,7 @@ local build_args = {
 
 if contains(arg, "--debug") or contains(arg, "-d") then
     table.insert(build_args, "-DDEBUG")
+    table.insert(build_args, "-g")
 end
 
 

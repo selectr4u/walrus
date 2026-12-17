@@ -1,6 +1,5 @@
 #pragma once
 
-#include "common.h"
 #include "debug.h"
 
 typedef int walrus_status;

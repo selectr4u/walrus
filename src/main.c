@@ -78,7 +78,7 @@ int main(int argc, char *argv[]) {
 
   status = lua_pcall(L, 0, 0, 0);
   if (status != LUA_OK) {
-    fprintf(stderr, "error in %s\n", lua_tostring(L, -1));
+    fprintf(stderr, "error: %s\n", lua_tostring(L, -1));
     return EXIT_FAILURE;
   }
 

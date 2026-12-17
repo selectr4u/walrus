@@ -4,8 +4,15 @@
 #include <lauxlib.h>
 #include <lua.h>
 #include <lualib.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
+
+#define SHWS_IMPLEMENTATION
+#include "shws/shws.h"
+
+#define HTTP_SERVER_HANDLER "_HTTPSERVERHANDLER"
 
 /* http request write callback */
 struct response_buffer {
@@ -59,8 +66,8 @@ static int push_headers_table_from_curl(lua_State *L, CURL *curl) {
 
   return 1;
 }
-/* -- lua functions -- */
 
+/* -- lua functions -- */
 int http_request(lua_State *L) {
   /* setup curl */
   CURL *curl = curl_easy_init();
@@ -163,7 +170,155 @@ int http_request(lua_State *L) {
   return 1;
 }
 
+/* http server */
+void request_handler(struct shws_request req, void *ctx) {
+  lua_State *L = ctx;
+  int prior_stack_top = lua_gettop(L);
+
+  if (req.error > 0) {
+    DEBUG_PRINT("got error");
+    if (errno != EBADF && errno != EINVAL) {
+      luaL_error(L, "http server error in receiving request");
+      return;
+    }
+  }
+
+  lua_getfield(L, LUA_REGISTRYINDEX, HTTP_SERVER_HANDLER);
+  if (!lua_isfunction(L, -1)) {
+    luaL_error(L, "could not get http server handler");
+    return;
+  }
+
+  /* pass server_fd so it can be closed (yes... i know how bad this is) */
+  lua_pushinteger(L, req.server_fd);
+
+  lua_newtable(L);
+
+  /* push path */
+  lua_pushstring(L, req.path);
+  lua_setfield(L, -2, "path");
+
+  /* push query */
+  lua_pushstring(L, req.query);
+  lua_setfield(L, -2, "query");
+
+  /* push body */
+  lua_pushstring(L, req.raw_body.body);
+  lua_setfield(L, -2, "body");
+
+  /* push headers */
+  lua_newtable(L);
+  for (int i = 0; i < req.headers.size; i++) {
+    struct shws_header header = req.headers.headers[i];
+    if (header.key == NULL) {
+      luaL_error(L, "could not get key for header");
+      return;
+    }
+    lua_pushstring(L, header.value);
+    lua_setfield(L, -2, header.key);
+  }
+  lua_setfield(L, -2, "headers");
+
+  /* call request handler */
+  lua_call(L, 2, 1);
+
+  /* results are passed back to http request
+   * fortunately we can just send them *as* we read it (ie the tables)
+   */
+  char buffer[1024]; /* limitation is a header can only be 1024 bytes (i really
+                        don't expect anyone to exceed this limit -> your headers
+                        are nonsense if they do...) */
+  int buffer_len;
+
+  /* we grab status code & message */
+  lua_getfield(L, -1, "status_message");
+  const char *status_message = luaL_optstring(L, -1, "OK");
+  lua_pop(L, 1);
+
+  lua_getfield(L, -1, "status_code");
+  int status_code = luaL_optnumber(L, -1, 200);
+  lua_pop(L, 1);
+
+  buffer_len = snprintf(buffer, sizeof(buffer), "HTTP/1.1 %d %s\r\n",
+                        status_code, status_message);
+
+  send(req.client_fd, buffer, buffer_len,
+       0); /* we work under the assumption itll send all.. */
+
+  /* we grab our headers (but.. dont end header sequence yet) */
+
+  lua_getfield(L, -1, "headers");
+  if (!lua_isnil(L, -1)) {
+    lua_pushnil(L);
+    while (lua_next(L, -2) != 0) {
+      const char *key = luaL_checkstring(L, -2);
+      const char *value = luaL_checkstring(L, -1);
+
+      buffer_len = snprintf(buffer, sizeof(buffer), "%s: %s\r\n", key, value);
+
+      send(req.client_fd, buffer, buffer_len, 0);
+
+      lua_pop(L, 1);
+    }
+  }
+  lua_pop(L, 1);
+
+  buffer_len =
+      snprintf(buffer, sizeof(buffer), "%s: %s\r\n", "Connection", "close");
+  send(req.client_fd, buffer, buffer_len, 0);
+
+  /* and the body (+ pass content length header) */
+  lua_getfield(L, -1, "body");
+  if (!lua_isnil(L, -1)) {
+    size_t body_len;
+    const char *body = luaL_checklstring(L, -1, &body_len);
+    buffer_len = snprintf(buffer, sizeof(buffer), "%s: %lu\r\n",
+                          "Content-Length", body_len);
+
+    send(req.client_fd, buffer, buffer_len, 0);
+
+    send(req.client_fd, "\r\n", 2,
+         0); /* send \r\n sequence then we send body */
+    send(req.client_fd, body, body_len, 0);
+  } else {
+    send(req.client_fd, "\r\n", 2, 0); /* signify end */
+  }
+  lua_pop(L, 1);
+
+  lua_settop(L, prior_stack_top);
+}
+
+int http_listen(lua_State *L) {
+  const char *hostname = luaL_checkstring(L, 1);
+  int port = luaL_checkinteger(L, 2);
+
+  luaL_checktype(L, 3, LUA_TFUNCTION);
+
+  /*  push our func */
+  lua_pushvalue(L, 3);
+  lua_setfield(L, LUA_REGISTRYINDEX, HTTP_SERVER_HANDLER);
+
+  struct shws_config *cfg =
+      shws_new_config(port, hostname, request_handler, 16, TRUE);
+
+  cfg->ctx = L; /* making sure we set the context */
+
+  /* this blocks main thread */
+  shws_setup_and_run(cfg);
+
+  return 0;
+}
+
+/* quite an ugly way.. to close a server but it works for me! */
+int http_close_server(lua_State *L) {
+  int fd = luaL_checkinteger(L, 1);
+  close(fd);
+  return 0;
+}
+
 static const luaL_Reg http_extensions[] = {{"request", http_request},
+                                           {"listen", http_listen},
+                                           {"close", http_close_server},
                                            {NULL, NULL}};
 
 static int luaopen_http(lua_State *L) {

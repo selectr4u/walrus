@@ -36,7 +36,7 @@ jobs:
       - name: Get lua
         uses: leafo/gh-actions-lua@v13.0.0
       - name: Build static files into docs/
-        run: lua defs.lua
+        run: lua docs.lua
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

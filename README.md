@@ -11,13 +11,19 @@ _another note: i have not yet documented extensively, on here, the extensions, b
 To use, simply pass the lua file as an argument to the executable:
 
 ```sh
-./walrus my_file.lua
+./walrus run my_file.lua
 ```
 
 Passing arguments to lua requires appending arguments towards the end of a command as illustrated:
 
 ```sh
-./walrus file.lua -t
+./walrus run file.lua -t
+```
+
+to init type definitions (stub files) if required:
+
+```sh
+./walrus init
 ```
 
 ## building

@@ -174,6 +174,7 @@ if contains(arg, "--debug") or contains(arg, "-d") then
     table.insert(build_args, "-g")
 end
 
+loadfile("tools/create_eh.lua")() -- does the creation of embedded files
 
 -- so we can have intellisense support (-fsyntax-only)
 generate_compile_commands(os.getcwd(), files, join_tables(build_args, { "-fsyntax-only" }));

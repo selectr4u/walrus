@@ -3,22 +3,87 @@
 #include <lualib.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+
+#include <dirent.h>
+#include <sys/stat.h>
+#include <unistd.h> /* for chdir */
+
+#include "embedded.h"
 
 #include "common.h"
 #include "extensions.h"
 
 /* walrus version definition */
-#define WALRUS_VERSION "0.0"
+#define WALRUS_VERSION                                                         \
+  "0.1" /* may need to consider 'automating' this in the build step soon? */
+
+/* just a general helper.. */
+void write_and_close(const char *path, const unsigned char *bytes,
+                     unsigned int bytes_size) {
+  FILE *file = fopen(path, "wb");
+  if (!file) {
+    perror("could not open file");
+    exit(EXIT_FAILURE);
+  }
+
+  fwrite(bytes, sizeof(unsigned char), bytes_size, file);
+
+  fclose(file);
+}
+
+int cmd_init() {
+  printf("creating .walrus directory...");
+  int status = mkdir(".walrus", 0755);
+
+  if (status != 0) {
+    perror("could not make .walrus directory");
+    return EXIT_FAILURE;
+  }
+
+  status = mkdir(".walrus/stubs", 0755);
+
+  if (status != 0) {
+    perror("could not make /stubs directory");
+    return EXIT_FAILURE;
+  }
+
+  /* writes all required files */
+  write_and_close(".walrus/stubs/os.lua", _wef_os, _wef_os_size);
+  write_and_close(".walrus/stubs/threads.lua", _wef_threads, _wef_threads_size);
+  write_and_close(".walrus/stubs/sockets.lua", _wef_sockets, _wef_sockets_size);
+  write_and_close(".walrus/stubs/http.lua", _wef_http, _wef_http_size);
+  write_and_close(".luarc.json", _wef_luarc, _wef_luarc_size);
+  /* end of writing all required files | seriously will consider a better way */
+  return EXIT_SUCCESS;
+}
 
 int main(int argc, char *argv[]) {
   // we only take 1 lua file to execute
   // argument is the file
   if (argc < 2) {
-    perror("file path not provided");
+    fprintf(stderr,
+            "command not provided: expected \"run <file>\" or \"init\"\n");
     return EXIT_FAILURE;
   }
 
-  char *file_name = argv[1];
+  char *first_arg = argv[1];
+  char *file_name;
+
+  if (strcmp(first_arg, "init") == 0) {
+    return cmd_init();
+  } else if (strcmp(first_arg, "run") == 0) {
+    if (argc < 3) {
+      fprintf(stderr, "file path not provided");
+      return EXIT_FAILURE;
+    }
+    file_name = argv[2];
+  } else {
+    fprintf(stderr,
+            "command not provided: expected \"run <file>\" or \"init\"\n");
+    return EXIT_FAILURE;
+  }
+  /* otherwise assume its just a file */
 
   FILE *file = fopen(file_name, "r");
   if (file == NULL) {
@@ -54,8 +119,8 @@ int main(int argc, char *argv[]) {
   // push an arg table
   lua_newtable(L);
 
-  for (int i = 0; i < argc - 1; i++) {
-    lua_pushstring(L, argv[i + 1]);
+  for (int i = 0; i < argc - 2; i++) {
+    lua_pushstring(L, argv[i + 2]);
     lua_rawseti(L, -2, i + 1);
   }
 

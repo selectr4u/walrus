@@ -38,7 +38,7 @@ These list the extensions to `os` only.
 - `exists(path) -> bool`: checks if a path exists
 - `sleep(time_in_milliseconds)`: calls sleep on main thread in milliseconds
 - `listdir(path) -> table`: returns an array of strings indicating paths
-- `on_exit(handler)`: sets up an exit handler for when `os.exit()` is called
+- `onexit(handler)`: sets up an exit handler for when `os.exit()` is called
 - `chdir(path)`: changes current working directory
 - `getcwd() -> string`: gets the current working directory
 

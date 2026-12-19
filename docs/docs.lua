@@ -103,7 +103,7 @@ local os_docs = wdg.collection({
             }
         }),
         wdg.reference({
-            title = code("os.on_exit(fn)"),
+            title = code("os.onexit(fn)"),
             contents = {
                 p("Registers a callback function to run during " ..
                     code("os.exit()") .. " and returns its registry reference integer."),

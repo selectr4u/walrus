@@ -251,7 +251,7 @@ static const luaL_Reg os_extensions[] = {{"status", os_status},
                                          {"sleep", os_sleep},
                                          {"listdir", os_dircontents},
                                          {"exit", os_exit},
-                                         {"on_exit", os_register_exit_handler},
+                                         {"onexit", os_register_exit_handler},
                                          {"chdir", os_chdir},
                                          {"getcwd", os_getcwd},
                                          {NULL, NULL}};

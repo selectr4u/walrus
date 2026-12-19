@@ -25,6 +25,26 @@ local function p(text)
     return string.format("<p>%s</p>", text)
 end
 
+local intro = wdg.collection({
+    title = "introduction",
+    summary = "a brief introduction to walrus",
+    references = {
+        wdg.reference({
+            title = "usage",
+            contents = {
+                p(
+                    "walrus is a host runtime and provides extensions to the lua runtime, targetting lua 5.5 in particular."),
+                p("running a file using walrus is relatively simple:"),
+                code("walrus run myfile.lua"),
+                p("and arguments can be passed to it as well:"),
+                code("walrus run myfile.lua -a another_argument"),
+                p("If you want type definitions for your language server (assuming its the lualsp), you can do:"),
+                code("walrus init")
+            }
+        })
+    }
+})
+
 -- *os*
 local os_docs = wdg.collection({
     title = code("os"),
@@ -329,6 +349,7 @@ end
 local toc = table.concat({
     "<nav>",
     "  <ul>",
+    '<li><a #href="https://github.com/selectr4u/walrus">github</a></li>',
     table.concat(items, "\n"),
     "  </ul>",
     "</nav>",
@@ -336,7 +357,7 @@ local toc = table.concat({
 
 
 --[[ assemble all the docs ]]
-local combined_docs = wdg.build(os_docs, 2) .. "<hr />" ..
+local combined_docs = wdg.build(intro) .. "<hr />" .. wdg.build(os_docs, 2) .. "<hr />" ..
     wdg.build(threads_docs, 2) .. "<hr />" .. wdg.build(sockets_docs, 2) .. "<hr />" .. wdg.build(http_docs, 2)
 
 local file = io.open("docs/static/index.html", "w+")

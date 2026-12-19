@@ -349,7 +349,7 @@ end
 local toc = table.concat({
     "<nav>",
     "  <ul>",
-    '<li><a #href="https://github.com/selectr4u/walrus">github</a></li>',
+    '<li><a href="https://github.com/selectr4u/walrus">github</a></li>',
     table.concat(items, "\n"),
     "  </ul>",
     "</nav>",
@@ -357,7 +357,7 @@ local toc = table.concat({
 
 
 --[[ assemble all the docs ]]
-local combined_docs = wdg.build(intro) .. "<hr />" .. wdg.build(os_docs, 2) .. "<hr />" ..
+local combined_docs = wdg.build(intro, 2) .. "<hr />" .. wdg.build(os_docs, 2) .. "<hr />" ..
     wdg.build(threads_docs, 2) .. "<hr />" .. wdg.build(sockets_docs, 2) .. "<hr />" .. wdg.build(http_docs, 2)
 
 local file = io.open("docs/static/index.html", "w+")

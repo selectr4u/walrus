@@ -20,7 +20,7 @@ Passing arguments to lua requires appending arguments towards the end of a comma
 ./walrus run file.lua -t
 ```
 
-to init type definitions (stub files) if required:
+to init type definitions (stub files) **in current directory** if required:
 
 ```sh
 ./walrus init

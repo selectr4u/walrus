@@ -35,7 +35,7 @@ os.exit() not included as we don't change anything
 
 ---@param handler fun()
 ---@return integer
-function os.on_exit(handler) end
+function os.onexit(handler) end
 
 ---@param path string
 ---@return integer

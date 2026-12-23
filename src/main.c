@@ -137,7 +137,7 @@ int main(int argc, char *argv[]) {
   int status = luaL_loadfile(L, file_name);
 
   if (status != LUA_OK) {
-    fprintf(stderr, "error: could not load file %s", file_name);
+    fprintf(stderr, "error: %s", lua_tostring(L, -1));
     return EXIT_FAILURE;
   }
 

@@ -15,8 +15,7 @@
 #include "extensions.h"
 
 /* walrus version definition */
-#define WALRUS_VERSION                                                         \
-  "0.1" /* may need to consider 'automating' this in the build step soon? */
+#include "version.h"
 
 /* just a general helper.. */
 void write_and_close(const char *path, const unsigned char *bytes,

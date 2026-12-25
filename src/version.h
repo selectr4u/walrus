@@ -1,0 +1,1 @@
+#define WALRUS_VERSION "0.5.1"

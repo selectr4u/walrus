@@ -177,6 +177,15 @@ end
 
 loadfile("tools/create_eh.lua")() -- does the creation of embedded files
 
+--[[ embedding version ]]
+do
+    local version = loadfile("version.lua")()
+    local file = io.open("src/version.h", "w+")
+    assert(file ~= nil, "could not open src/version.h")
+    file:write(string.format("#define WALRUS_VERSION \"%s\"", version))
+    file:close()
+end
+
 -- so we can have intellisense support (-fsyntax-only)
 generate_compile_commands(os.getcwd(), files, join_tables(build_args, { "-fsyntax-only" }));
 

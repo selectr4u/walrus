@@ -4,6 +4,7 @@
 #include "lua.h"
 
 /* extension header files */
+#include "extensions/globals/globals.h"
 #include "extensions/http/http.h"
 #include "extensions/os/os.h"
 #include "extensions/sockets/sockets.h"
@@ -20,6 +21,7 @@ static const extension_reference extensions[] = {
     {"os", open_os_extension},
     {"threads", open_threads_extension},
     {"sockets", open_sockets_extension},
-    {"http", open_http_extension}};
+    {"http", open_http_extension},
+    {"global", open_globals}};
 static const int extensions_ref_arr_size =
     (sizeof(extensions) / sizeof(extension_reference));

@@ -155,7 +155,8 @@ local files = add_build_files_relative_to_src(
         "extensions/os/os.c",
         "extensions/threads/threads.c",
         "extensions/sockets/sockets.c",
-        "extensions/http/http.c"
+        "extensions/http/http.c",
+        "extensions/globals/globals.c"
     }
 )
 
